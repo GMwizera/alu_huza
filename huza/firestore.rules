@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function role() { return get(/databases/$(database)/documents/users/$(uid())).data.role; }
+    function isAdmin() { return isSignedIn() && role() == "admin"; }
+    function isStudent() { return isSignedIn() && role() == "student"; }
+    function isStartup() { return isSignedIn() && role() == "startup"; }
+
+    // Users: own doc only, admins read all
+    match /users/{userId} {
+      allow read: if isSignedIn() && (uid() == userId || isAdmin());
+      allow create: if isSignedIn() && uid() == userId;
+      allow update: if isSignedIn() && uid() == userId;
+      allow delete: if false;
+    }
+
+    // Startups: public read, owner write, admin controls status
+    match /startups/{startupId} {
+      allow read: if true;
+      allow create: if isStartup() && request.resource.data.ownerUid == uid()
+                    && request.resource.data.status == "pending";
+      allow update: if (isSignedIn() && resource.data.ownerUid == uid()
+                       && request.resource.data.status == resource.data.status)
+                    || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Opportunities: public read, verified startup owner write
+    match /opportunities/{opportunityId} {
+      allow read: if true;
+      allow create: if isStartup()
+                    && exists(/databases/$(database)/documents/startups/$(request.resource.data.startupId))
+                    && get(/databases/$(database)/documents/startups/$(request.resource.data.startupId)).data.status == "verified"
+                    && get(/databases/$(database)/documents/startups/$(request.resource.data.startupId)).data.ownerUid == uid();
+      allow update: if isSignedIn() && (
+                       // Startup owner can edit their opportunity
+                       get(/databases/$(database)/documents/startups/$(resource.data.startupId)).data.ownerUid == uid()
+                       ||
+                       // Any signed-in user can bump the applicationCount (and updatedAt)
+                       // — this is what fires when a student applies.
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applicationCount', 'updatedAt'])
+                    );
+      allow delete: if false;
+    }
+
+    // Applications: student owns their application, startup owner reads theirs.
+    // We denormalise `startupOwnerUid` onto every application so the read/update
+    // rule is a pure per-doc check (no get()), which is required for list queries
+    // — Firestore forbids get() inside list-rule evaluation past a small budget.
+    match /applications/{applicationId} {
+      allow read: if isSignedIn() && (
+                    resource.data.studentUid == uid()
+                    || resource.data.startupOwnerUid == uid()
+                    || isAdmin()
+                  );
+      allow create: if isStudent()
+                    && request.resource.data.studentUid == uid();
+      // Students cannot change status; only the target startup can.
+      allow update: if isSignedIn()
+                    && resource.data.startupOwnerUid == uid();
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "870562590758",
+    "project_id": "huza-alu-ac6f7",
+    "storage_bucket": "huza-alu-ac6f7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:870562590758:android:ee36f685db235c4df376e7",
+        "android_client_info": {
+          "package_name": "com.mwizera.huza"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZdXB4UcnDMCGmB3SGOPn44pD5rEqDUUk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
