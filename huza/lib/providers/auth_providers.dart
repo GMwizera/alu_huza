@@ -17,12 +17,12 @@ final authStateChangesProvider = StreamProvider<User?>(
 );
 
 final currentUserDocProvider = StreamProvider<AppUser?>((ref) {
-  final auth = ref.watch(authStateChangesProvider).asData?.value;
-  if (auth == null) return Stream.value(null);
+  final uid = ref.watch(authStateChangesProvider.select((s) => s.asData?.value?.uid));
+  if (uid == null) return Stream.value(null);
   final firestore = ref.watch(firestoreProvider);
-  return firestore.collection('users').doc(auth.uid).snapshots().map((snap) {
+  return firestore.collection('users').doc(uid).snapshots().map((snap) {
     if (!snap.exists) return null;
-    return AppUser.fromMap(auth.uid, snap.data()!);
+    return AppUser.fromMap(uid, snap.data()!);
   });
 });
 
@@ -119,6 +119,13 @@ class AuthController extends AsyncNotifier<void> {
   Future<void> chooseRole(UserRole role) async {
     final auth = ref.read(firebaseAuthProvider).currentUser;
     if (auth == null) return;
+    if (role == UserRole.student) {
+      final domain = (auth.email ?? '').trim().split('@').last.toLowerCase();
+      if (domain != Validators.aluEmailDomain) {
+        throw 'Students must register with an @${Validators.aluEmailDomain} email. '
+            'Sign out and register again with your ALU email, or pick "Startup founder".';
+      }
+    }
     await ref.read(authRepositoryProvider).setRole(auth.uid, role);
   }
 

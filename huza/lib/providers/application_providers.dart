@@ -14,23 +14,27 @@ final applicationRepositoryProvider = Provider<ApplicationRepository>(
 );
 
 final myApplicationsProvider = StreamProvider<List<Application>>((ref) {
-  final auth = ref.watch(authStateChangesProvider).asData?.value;
-  if (auth == null) return Stream.value(const []);
-  return ref.watch(applicationRepositoryProvider).watchByStudent(auth.uid);
+  final uid = ref.watch(authStateChangesProvider.select((s) => s.asData?.value?.uid));
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(applicationRepositoryProvider).watchByStudent(uid);
 });
 
 final applicationsForOpportunityProvider =
     StreamProvider.family<List<Application>, String>((ref, opportunityId) {
-  return ref.watch(applicationRepositoryProvider).watchByOpportunity(opportunityId);
+  final uid = ref.watch(authStateChangesProvider.select((s) => s.asData?.value?.uid));
+  if (uid == null) return Stream.value(const []);
+  return ref
+      .watch(applicationRepositoryProvider)
+      .watchByOpportunityForOwner(opportunityId, uid);
 });
 
 final myApplicationForOpportunityProvider =
     StreamProvider.family<Application?, String>((ref, opportunityId) {
-  final auth = ref.watch(authStateChangesProvider).asData?.value;
-  if (auth == null) return Stream.value(null);
+  final uid = ref.watch(authStateChangesProvider.select((s) => s.asData?.value?.uid));
+  if (uid == null) return Stream.value(null);
   return ref
       .watch(applicationRepositoryProvider)
-      .watchMyApplicationForOpportunity(auth.uid, opportunityId);
+      .watchMyApplicationForOpportunity(uid, opportunityId);
 });
 
 class ApplicationRepository {
@@ -78,12 +82,16 @@ class ApplicationRepository {
         .map((snap) => snap.docs.map(Application.fromDoc).toList());
   }
 
-  Stream<List<Application>> watchByOpportunity(String opportunityId) {
+  Stream<List<Application>> watchByOpportunityForOwner(
+      String opportunityId, String ownerUid) {
     return _col
-        .where('opportunityId', isEqualTo: opportunityId)
+        .where('startupOwnerUid', isEqualTo: ownerUid)
         .orderBy('appliedAt', descending: true)
         .snapshots()
-        .map((snap) => snap.docs.map(Application.fromDoc).toList());
+        .map((snap) => snap.docs
+            .map(Application.fromDoc)
+            .where((a) => a.opportunityId == opportunityId)
+            .toList());
   }
 
   Stream<Application?> watchMyApplicationForOpportunity(String uid, String opportunityId) {

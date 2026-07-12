@@ -174,7 +174,7 @@ class _HeroHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          name.isEmpty ? 'Hello 👋' : 'Hi, $name 👋',
+                          name.isEmpty ? 'Hello ' : 'Hi, $name',
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 15,

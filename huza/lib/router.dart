@@ -141,21 +141,31 @@ String? _redirect(Ref ref, GoRouterState state) {
 class _RouterRefresh extends ChangeNotifier {
   _RouterRefresh(this._ref) {
     _ref.listen(authStateChangesProvider, (prev, next) {
-      if (prev?.asData?.value?.uid != next.asData?.value?.uid) {
+      // Notify on sign-in / sign-out (uid change) *and* when the first auth
+      // state resolves from loading -> data. When signed out the uid stays
+      // null across that transition, so a uid-only check would leave the
+      // splash screen stuck with no redirect to /login ever firing.
+      final loadingResolved = (prev?.isLoading ?? true) != next.isLoading;
+      if (prev?.asData?.value?.uid != next.asData?.value?.uid || loadingResolved) {
         notifyListeners();
       }
     });
     _ref.listen(currentUserDocProvider, (prev, next) {
+      final loadingResolved = (prev?.isLoading ?? true) != next.isLoading;
       final prevRole = prev?.asData?.value?.role;
       final nextRole = next.asData?.value?.role;
       final prevOnboarded = _hasOnboarded(prev?.asData?.value);
       final nextOnboarded = _hasOnboarded(next.asData?.value);
-      if (prevRole != nextRole || prevOnboarded != nextOnboarded) {
+      if (loadingResolved ||
+          prevRole != nextRole ||
+          prevOnboarded != nextOnboarded) {
         notifyListeners();
       }
     });
     _ref.listen(myStartupProvider, (prev, next) {
-      if ((prev?.asData?.value == null) != (next.asData?.value == null)) {
+      final loadingResolved = (prev?.isLoading ?? true) != next.isLoading;
+      if (loadingResolved ||
+          (prev?.asData?.value == null) != (next.asData?.value == null)) {
         notifyListeners();
       }
     });

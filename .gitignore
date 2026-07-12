@@ -1,24 +1,24 @@
 # macOS
-  .DS_Store
+.DS_Store
 
-  Individual Assignment 2.pdf
-  .vscode/
-  docs/
-  # Flutter build outputs
-  huza/build/
-  huza/.dart_tool/
-  huza/.flutter-plugins
-  huza/.flutter-plugins-dependencies
-  huza/.metadata
-  huza/ios/Pods/
-  huza/ios/.symlinks/
-  huza/ios/Flutter/Flutter.framework
-  huza/ios/Flutter/Flutter.podspec                                                                                                                
-  huza/android/.gradle/
-  huza/android/local.properties                                                                                                                   
-  huza/android/**/gradle-wrapper.jar                                                                                                            
-                                                                                                                                                  
-  # IntelliJ / Android Studio                                                                                                                   
-  huza/*.iml                                                                                                                                      
-  huza/.idea/                                                                                                                                   
+Individual Assignment 2.pdf
+.vscode/
+docs/
+# Flutter build outputs
+huza/build/
+huza/.dart_tool/
+huza/.flutter-plugins
+huza/.flutter-plugins-dependencies
+huza/.metadata
+huza/ios/Pods/
+huza/ios/.symlinks/
+huza/ios/Flutter/Flutter.framework
+huza/ios/Flutter/Flutter.podspec
+huza/android/.gradle/
+huza/android/local.properties
+huza/android/**/gradle-wrapper.jar
+
+# IntelliJ / Android Studio
+huza/*.iml
+huza/.idea/
 

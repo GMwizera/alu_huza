@@ -9,9 +9,9 @@ final startupRepositoryProvider = Provider<StartupRepository>(
 );
 
 final myStartupProvider = StreamProvider<Startup?>((ref) {
-  final auth = ref.watch(authStateChangesProvider).asData?.value;
-  if (auth == null) return Stream.value(null);
-  return ref.watch(startupRepositoryProvider).watchByOwner(auth.uid);
+  final uid = ref.watch(authStateChangesProvider.select((s) => s.asData?.value?.uid));
+  if (uid == null) return Stream.value(null);
+  return ref.watch(startupRepositoryProvider).watchByOwner(uid);
 });
 
 final pendingStartupsProvider = StreamProvider<List<Startup>>((ref) {
