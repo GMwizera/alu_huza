@@ -4,7 +4,7 @@ A Flutter app that connects ALU students with student-led startups on campus.
 Students discover and apply to opportunities; verified startups post roles and
 manage applicants; an ALU admin approves each startup before it can post.
 
-Individual Assignment 2 — Mobile Development, African Leadership University.
+Individual Assignment 2 — Mobile Development, Cohort 4.
 
 **Author:** Gisele Mwizera
 
